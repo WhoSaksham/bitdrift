@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0E2B4D" />
+    <meta name="description" content="Redraw any photo in 0s, 1s and ASCII characters that scatter under your cursor. Runs entirely in your browser." />
+    <title>bitdrift</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230E2B4D'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='17' font-weight='700' text-anchor='middle' fill='%23F3B33D'%3E01%3C/text%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <main id="landing" class="landing">
+      <header class="bar">
+        <span class="wordmark">bitdrift</span>
+        <p class="bar-note">Runs entirely in your browser</p>
+      </header>
+
+      <div class="hero">
+        <canvas id="hero-canvas" role="img" aria-label="The word bitdrift drawn in zeros and ones, scattering around a moving cursor"></canvas>
+        <div class="ring" aria-hidden="true"></div>
+      </div>
+
+      <section class="intro" id="start">
+        <div class="intro-copy">
+          <h1>Draw any photo in 0s, 1s and type.</h1>
+          <p>
+            Pick a picture of a person, a pet, a plant or anything else. bitdrift redraws it as characters.
+            Move your cursor across it and they scatter out of the way, then drift back into place.
+          </p>
+        </div>
+        <div class="intro-actions">
+          <div class="buttons">
+            <button type="button" class="btn btn-primary" id="choose-btn">Choose a photo</button>
+            <button type="button" class="btn btn-secondary" id="camera-btn">Use your camera</button>
+          </div>
+          <form class="url-form" id="url-form" novalidate>
+            <label for="url-input">Or draw an image from the web</label>
+            <div class="url-row">
+              <input type="text" id="url-input" inputmode="url" placeholder="https://example.com/photo.jpg" autocomplete="off" autocapitalize="off" spellcheck="false" />
+              <button type="submit" class="btn btn-secondary" id="url-btn">Draw it</button>
+            </div>
+          </form>
+          <p class="hint">You can also drop an image, or drag one in from another tab, anywhere on this page. Pasting an image or an image link works too.</p>
+          <p class="error" id="landing-error" role="alert" hidden></p>
+        </div>
+      </section>
+
+      <section class="steps" aria-labelledby="steps-title">
+        <h2 id="steps-title">How it works</h2>
+        <ol>
+          <li>
+            <h3>Pick a photo</h3>
+            <p>Any JPG, PNG, WebP or GIF from your device, a link to one online, or a fresh one from your camera.</p>
+          </li>
+          <li>
+            <h3>Choose the characters</h3>
+            <p>Binary 0s and 1s, ASCII shading, solid blocks, or a word of your own repeated across the picture.</p>
+          </li>
+          <li>
+            <h3>Move across it</h3>
+            <p>Scatter, swirl or pull the characters with your cursor or finger. Click to send a ripple. Save it as a PNG or copy it as plain text.</p>
+          </li>
+        </ol>
+      </section>
+
+      <footer class="foot">
+        <p>Nothing is uploaded. Your photo is read and drawn inside this tab, and it’s gone when you close it. Image links are fetched straight from the site that hosts them.</p>
+      </footer>
+    </main>
+
+    <section id="viewer" class="viewer" aria-label="Your drawing" hidden>
+      <header class="bar viewer-bar">
+        <button type="button" class="btn btn-ghost" id="back-btn">New photo</button>
+        <span class="wordmark">bitdrift</span>
+        <div class="viewer-actions">
+          <button type="button" class="btn btn-secondary" id="copy-btn">Copy as text</button>
+          <button type="button" class="btn btn-primary" id="save-btn">Save PNG</button>
+        </div>
+      </header>
+
+      <div class="stage" id="stage">
+        <canvas id="viewer-canvas" role="img" aria-label="Your photo redrawn in characters"></canvas>
+        <div class="ring" aria-hidden="true"></div>
+      </div>
+
+      <form class="controls" id="controls">
+        <fieldset class="seg">
+          <legend>Characters</legend>
+          <div class="seg-options">
+            <label><input type="radio" name="charset" value="binary" checked /><span>0 1</span></label>
+            <label><input type="radio" name="charset" value="ascii" /><span>ASCII</span></label>
+            <label><input type="radio" name="charset" value="blocks" /><span>Blocks</span></label>
+            <label><input type="radio" name="charset" value="letters" /><span>Your words</span></label>
+          </div>
+        </fieldset>
+
+        <label class="field words" id="words-field" hidden>
+          <span>Words</span>
+          <input type="text" id="words" maxlength="40" value="hello" autocomplete="off" spellcheck="false" />
+        </label>
+
+        <label class="field range">
+          <span>Detail</span>
+          <input type="range" id="detail" min="40" max="260" step="2" value="140" />
+        </label>
+
+        <fieldset class="seg">
+          <legend>Color</legend>
+          <div class="seg-options">
+            <label><input type="radio" name="palette" value="cyanotype" checked /><span>Blueprint</span></label>
+            <label><input type="radio" name="palette" value="photo" /><span>Photo color</span></label>
+            <label><input type="radio" name="palette" value="ink" /><span>Ink on paper</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="seg">
+          <legend>Cursor</legend>
+          <div class="seg-options">
+            <label><input type="radio" name="effect" value="scatter" checked /><span>Scatter</span></label>
+            <label><input type="radio" name="effect" value="swirl" /><span>Swirl</span></label>
+            <label><input type="radio" name="effect" value="pull" /><span>Pull</span></label>
+          </div>
+        </fieldset>
+
+        <label class="field toggle">
+          <input type="checkbox" id="invert" />
+          <span>Invert</span>
+        </label>
+      </form>
+    </section>
+
+    <input type="file" id="file-input" accept="image/*" hidden />
+
+    <div class="drop-overlay" aria-hidden="true">
+      <p>Drop to draw it</p>
+    </div>
+
+    <dialog id="camera-dialog" class="camera" aria-label="Take a photo">
+      <video playsinline muted></video>
+      <p class="error" data-message hidden></p>
+      <div class="camera-actions">
+        <button type="button" class="btn btn-ghost" data-cancel>Cancel</button>
+        <button type="button" class="btn btn-primary" data-shutter disabled>Take photo</button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

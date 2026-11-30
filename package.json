@@ -1,0 +1,19 @@
+{
+  "name": "bitdrift",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Redraw any photo in binary and ASCII characters that scatter and flow under your cursor. Runs entirely in the browser.",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "devDependencies": {
+    "vite": "^8.4.0"
+  },
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.0",
+    "@fontsource/ibm-plex-mono": "^5.3.0"
+  }
+}
